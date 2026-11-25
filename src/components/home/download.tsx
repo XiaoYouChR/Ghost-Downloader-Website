@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
-import { ArrowDownToLine, ArrowUpRight, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpRight, Check, Copy, X } from 'lucide-react';
 import {
   Popover,
   PopoverContent,
@@ -22,6 +22,7 @@ import { releasesUrl } from '@/lib/github-release';
 import { entrance, entranceDelayed } from './primitives';
 import { ConnectionField } from './connection-field';
 import { cn } from '@/lib/cn';
+import { getLocalizedPath } from '@/lib/site-metadata';
 import { MdiIcon, type MdiIconName } from '@/lib/icons';
 
 const browserAddonUrls = {
@@ -29,6 +30,13 @@ const browserAddonUrls = {
     'https://chromewebstore.google.com/detail/ghost-downloader-for-brow/lagbjgkmaafnlinaeonbhjchnjinjpeh',
   Edge: 'https://microsoftedge.microsoft.com/addons/detail/ghost-downloader-browser/odaohmfjjbompdkmfbambadnagplcmce',
   Firefox: 'https://addons.mozilla.org/firefox/addon/ghost-downloader/',
+} as const;
+
+// The script installs from GitHub or CNB on its own; this only picks where the
+// first fetch of the script itself goes.
+const installScriptUrls = {
+  github: 'https://raw.githubusercontent.com/XiaoYouChR/Ghost-Downloader-3/main/scripts/install.sh',
+  cnb: 'https://cnb.cool/XiaoYouChR/Ghost-Downloader-3/-/git/raw/main/scripts/install.sh',
 } as const;
 
 type DownloadOption = {
@@ -44,10 +52,17 @@ type OptionGroup = {
   items: DownloadOption[];
 };
 
+type InstallScript = {
+  command: string;
+  docsHref: string;
+};
+
 type PlatformPanel = {
   platform: DownloadPlatform;
   title: string;
   latestLabel: string | null;
+  releasesHref: string;
+  script?: InstallScript;
   groups: OptionGroup[];
 };
 
@@ -60,8 +75,11 @@ type DownloadCopy = {
   installer: string;
   portable: string;
   appImage: string;
-  deb: string;
   tarXz: string;
+  installScript: string;
+  copyCommand: string;
+  copiedCommand: string;
+  moreOptions: string;
   appleSilicon: string;
   intel: string;
   x64: string;
@@ -141,12 +159,14 @@ function buildPanel(
 ): PlatformPanel {
   const version = release.data.latestVersion;
   const latestLabel = version ? `Latest ${version}` : null;
+  const releasesHref = mirrorUrl(releasesUrl, lang);
 
   if (platform === 'windows') {
     return {
       platform,
       title: copy.platforms.windows,
       latestLabel,
+      releasesHref,
       groups: [
         createGroup(copy.installer, [
           createOption(release.data.windows.exe.x64, lang, copy.x64, '.exe', true),
@@ -165,6 +185,7 @@ function buildPanel(
       platform,
       title: copy.platforms.macos,
       latestLabel,
+      releasesHref,
       groups: [
         createGroup(copy.platforms.macos, [
           createOption(release.data.macos.arm64, lang, copy.appleSilicon, '.dmg', true),
@@ -179,6 +200,7 @@ function buildPanel(
       platform,
       title: copy.platforms.android,
       latestLabel,
+      releasesHref,
       groups: [
         createGroup('APK', [
           createOption(release.data.android.apk, lang, 'arm64-v8a', '.apk', true),
@@ -191,15 +213,18 @@ function buildPanel(
     platform,
     title: copy.platforms.linux,
     latestLabel,
+    releasesHref,
+    script: {
+      command: `curl -fsSL ${lang === 'zh' ? installScriptUrls.cnb : installScriptUrls.github} | sh`,
+      docsHref: `${getLocalizedPath(lang, '/docs/getting-started/install/')}#linux`,
+    },
     groups: [
       createGroup(copy.x64, [
         createOption(release.data.linux.x64.appImage, lang, copy.appImage, 'x86_64'),
-        createOption(release.data.linux.x64.deb, lang, copy.deb, 'x86_64'),
         createOption(release.data.linux.x64.tarXz, lang, copy.tarXz, 'x86_64'),
       ]),
       createGroup(copy.arm64, [
         createOption(release.data.linux.arm64.appImage, lang, copy.appImage, 'ARM64'),
-        createOption(release.data.linux.arm64.deb, lang, copy.deb, 'ARM64'),
         createOption(release.data.linux.arm64.tarXz, lang, copy.tarXz, 'ARM64'),
       ]),
     ].filter(Boolean) as OptionGroup[],
@@ -347,7 +372,7 @@ export function Download({ copy, lang, release }: DownloadProps) {
 
         <motion.div {...entranceDelayed}>
           <a
-            href={lang === 'zh' ? releasesUrl.replace('github.com', 'gitcode.com') : releasesUrl}
+            href={mirrorUrl(releasesUrl, lang)}
             target="_blank"
             rel="noreferrer"
             className="mt-10 inline-flex items-center gap-1 text-sm font-medium text-ink-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
@@ -417,6 +442,7 @@ function OptionsPanel({
           )}
         >
           <div className="space-y-4">
+            {panel.script ? <InstallScriptGroup copy={copy} script={panel.script} /> : null}
             {panel.groups.map((group) => (
               <div key={group.label}>
                 <p className="mb-2 font-mono text-[11px] font-medium tracking-[0.12em] text-ink-faint uppercase">
@@ -460,7 +486,7 @@ function OptionsPanel({
 
       <div className="border-t border-edge px-4 py-3">
         <a
-          href={releasesUrl}
+          href={panel.releasesHref}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-faint transition-colors hover:text-accent"
@@ -469,6 +495,61 @@ function OptionsPanel({
           <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
+    </div>
+  );
+}
+
+function InstallScriptGroup({
+  copy,
+  script,
+}: {
+  copy: DownloadCopy;
+  script: InstallScript;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const copyCommand = async () => {
+    await navigator.clipboard.writeText(script.command);
+    setCopied(true);
+  };
+
+  return (
+    <div>
+      <div className="mb-2 flex items-center gap-2">
+        <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-ink-faint uppercase">
+          {copy.installScript}
+        </p>
+        <span className="rounded-full bg-accent-wash px-2 py-0.5 font-mono text-[10px] font-medium text-accent">
+          {copy.recommended}
+        </span>
+      </div>
+      <div className="flex items-start gap-3 rounded-lg border border-edge bg-ground px-3 py-2.5">
+        <code className="min-w-0 flex-1 font-mono text-[11px] leading-relaxed break-all text-ink">
+          {script.command}
+        </code>
+        <button
+          type="button"
+          onClick={copyCommand}
+          aria-label={copied ? copy.copiedCommand : copy.copyCommand}
+          title={copied ? copy.copiedCommand : copy.copyCommand}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-raised text-ink-faint transition-colors hover:bg-accent hover:text-accent-contrast"
+        >
+          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+        </button>
+      </div>
+      <a
+        href={script.docsHref}
+        className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-ink-faint transition-colors hover:text-accent"
+      >
+        {copy.moreOptions}
+        <ArrowUpRight className="h-3 w-3" />
+      </a>
     </div>
   );
 }

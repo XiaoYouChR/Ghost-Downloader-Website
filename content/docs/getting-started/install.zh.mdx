@@ -10,7 +10,7 @@ description: 下载并安装 Ghost Downloader。
 | Windows | 10+ | x86_64, arm64 |
 | macOS | 13.0+ | x86_64, arm64 |
 | Linux | glibc 2.35+ | x86_64, arm64 |
-| Android | 10+ | arm64 |
+| Android | 9+ | arm64 |
 
 <Callout type="warn">
 不支持 Windows 7 和不支持 AVX 指令集的 CPU（2011 年以前的处理器）。
@@ -43,13 +43,34 @@ description: 下载并安装 Ghost Downloader。
 
 </Tab>
 
-<Tab value="Linux">
+<Tab id="linux" value="Linux">
+
+一条命令完成安装：
+
+```bash
+curl -fsSL https://cnb.cool/XiaoYouChR/Ghost-Downloader-3/-/git/raw/main/scripts/install.sh | sh
+```
+
+一键安装会把程序放到 `~/.local/lib/ghost-downloader`，在 `~/.local/bin` 添加 `ghost-downloader` 命令，并注册桌面入口。不需要 root，装好后应用内自动更新。
+
+参数写在 `sh -s --` 后面：
+
+| 参数 | 说明 |
+|---|---|
+| `--dir <路径>` | 安装到其他目录（绝对路径） |
+| `--source github\|gitcode` | 只从 GitHub 或只从国内镜像下载。默认先试 GitHub，失败时换国内镜像 |
+| `--uninstall` | 卸载程序、命令和桌面入口，保留下载数据和设置 |
+
+```bash
+curl -fsSL https://cnb.cool/XiaoYouChR/Ghost-Downloader-3/-/git/raw/main/scripts/install.sh | sh -s -- --uninstall
+```
+
+手动安装请从 Releases 下载：
 
 | 格式 | 说明 |
 |---|---|
-| `.deb` | 安装到 `/opt`，注册桌面入口 |
-| `.AppImage` | 单文件，`chmod +x` 后直接运行 |
-| `.tar.xz` | 解压后运行 `Ghost-Downloader-3.bin` |
+| `.tar.xz` | 解压后运行 `Ghost-Downloader-3.bin`。解压到可写目录时应用内自动更新 |
+| `.AppImage` | 单文件，`chmod +x` 后直接运行。不会自动更新，新版本需手动下载 |
 
 Arch Linux 可用 AUR：[`ghost-downloader-bin`](https://aur.archlinux.org/packages/ghost-downloader-bin)
 

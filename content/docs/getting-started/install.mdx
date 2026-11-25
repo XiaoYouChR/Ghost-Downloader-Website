@@ -10,7 +10,7 @@ description: Download and install Ghost Downloader.
 | Windows | 10+ | x86_64, arm64 |
 | macOS | 13.0+ | x86_64, arm64 |
 | Linux | glibc 2.35+ | x86_64, arm64 |
-| Android | 10+ | arm64 |
+| Android | 9+ | arm64 |
 
 <Callout type="warn">
 Windows 7 and CPUs without AVX instruction set support (processors from before 2011) are not supported.
@@ -43,13 +43,34 @@ The first launch is blocked by Gatekeeper. Running the "Repair Damaged Software"
 
 </Tab>
 
-<Tab value="Linux">
+<Tab id="linux" value="Linux">
+
+Install with one command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/XiaoYouChR/Ghost-Downloader-3/main/scripts/install.sh | sh
+```
+
+The install script puts the app in `~/.local/lib/ghost-downloader`, adds the `ghost-downloader` command to `~/.local/bin`, and registers a desktop entry. It needs no root, and the installed app updates itself.
+
+Pass options after `sh -s --`:
+
+| Option | Description |
+|---|---|
+| `--dir <path>` | Install to another directory (absolute path) |
+| `--source github\|gitcode` | Download only from GitHub or only from the mirror in China. By default it tries GitHub first and falls back to the mirror |
+| `--uninstall` | Remove the app, command, and desktop entry. Downloads and settings are kept |
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/XiaoYouChR/Ghost-Downloader-3/main/scripts/install.sh | sh -s -- --uninstall
+```
+
+To install manually, download from Releases:
 
 | Format | Description |
 |---|---|
-| `.deb` | Installs to `/opt`, registers desktop entry |
-| `.AppImage` | Single file, run directly after `chmod +x` |
-| `.tar.xz` | Extract and run `Ghost-Downloader-3.bin` |
+| `.tar.xz` | Extract and run `Ghost-Downloader-3.bin`. Updates itself when extracted to a writable directory |
+| `.AppImage` | Single file, run directly after `chmod +x`. Does not update itself; download new versions manually |
 
 Arch Linux users can use the AUR: [`ghost-downloader-bin`](https://aur.archlinux.org/packages/ghost-downloader-bin)
 

@@ -15,7 +15,7 @@ uv run scripts/deploy.py
 产物在 `dist/` 下。Windows/Linux 是 `Ghost-Downloader-3.dist/` 目录，macOS 是 `.app` 包。
 
 <Callout type="info">
-本地构建只产出可运行程序。安装器、DMG、deb、AppImage 由 CI 打包。
+本地构建只产出可运行程序。安装器、DMG、AppImage 和压缩包由 CI 打包。
 </Callout>
 
 ### 浏览器扩展
@@ -51,7 +51,7 @@ npm run build
 |------|------|
 | Windows | `.exe` 安装器 + `.zip` 便携版（x64 + arm64） |
 | macOS | `.dmg`（arm64 + x64） |
-| Linux | `.deb` + `.AppImage` + `.tar.xz`（x64 + arm64） |
+| Linux | `.tar.xz` + `.AppImage`（x64 + arm64） |
 | Android | `.apk`（arm64，不含 BT/eD2k） |
 
 翻译同步：`crowdin.yml`（桌面端）和 `crowdin-browser.yml`（扩展），手动触发 push/pull。

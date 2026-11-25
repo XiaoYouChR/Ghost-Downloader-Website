@@ -9,6 +9,7 @@
 - **Smart Chunking**: IDM-style intelligent file splitting for parallel download without requiring post-download file merging.
 - **M3U8 Recording**: Ability to record live M3U8 streams with real-time decryption. Works on both desktop and Android. Not offered by IDM or other tested competitors.
 - **Platform Parity**: Android version is not a stripped-down port — it supports the same core capabilities including M3U8 recording, background downloading, and notifications.
+- **Install script (一键安装)**: The one-line shell command that installs GD on Linux into the user's home directory, with a desktop entry, a terminal command, and in-app updates. The recommended way to get GD on Linux; AppImage and Tar archive are the manual alternatives. Not called "install command" or "shell install".
 - **Ghost mark**: The website's brand symbol, stored at `public/brand/ghost-mark.svg`. A single-path silhouette with `fill-rule="evenodd"` cutout eyes — one color, any background, no separate dark/light asset. Distinct from the **app icon** (`public/images/logo.png`, the 3D rounded ghost with a smile), which stays unchanged.
 - **Connection field**: The hero's abstract artwork. Vertical lines that tell a story top to bottom: **blockade → passage → speed** — the order the product actually works in.
 

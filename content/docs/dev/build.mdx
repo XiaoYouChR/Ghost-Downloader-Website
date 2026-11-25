@@ -15,7 +15,7 @@ uv run scripts/deploy.py
 Artifacts are under `dist/`. Windows/Linux use the `Ghost-Downloader-3.dist/` directory; macOS uses the `.app` bundle.
 
 <Callout type="info">
-Local builds only produce runnable programs. Installers, DMG, deb, and AppImage are packaged by CI.
+Local builds only produce runnable programs. Installers, DMG, AppImage, and archives are packaged by CI.
 </Callout>
 
 ### Browser Extension
@@ -51,7 +51,7 @@ Choose `build_target` (windows / macos / linux / android / all) and whether to `
 |------|------|
 | Windows | `.exe` installer + `.zip` portable (x64 + arm64) |
 | macOS | `.dmg` (arm64 + x64) |
-| Linux | `.deb` + `.AppImage` + `.tar.xz` (x64 + arm64) |
+| Linux | `.tar.xz` + `.AppImage` (x64 + arm64) |
 | Android | `.apk` (arm64, no BT/eD2k) |
 
 Translation sync: `crowdin.yml` (desktop) and `crowdin-browser.yml` (extension), manually triggered push/pull.

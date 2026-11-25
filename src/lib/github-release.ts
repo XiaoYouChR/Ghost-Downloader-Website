@@ -33,7 +33,6 @@ export type DownloadReleaseData = {
     DownloadArchitecture,
     {
       appImage?: DownloadAsset;
-      deb?: DownloadAsset;
       tarXz?: DownloadAsset;
     }
   >;
@@ -129,8 +128,6 @@ function parseLatestRelease(payload: LatestReleaseResponse): DownloadReleaseData
     if (asset.name.includes('-Linux-')) {
       if (asset.name.endsWith('.AppImage')) {
         data.linux[architecture].appImage = parsedAsset;
-      } else if (asset.name.endsWith('.deb')) {
-        data.linux[architecture].deb = parsedAsset;
       } else if (asset.name.endsWith('.tar.xz')) {
         data.linux[architecture].tarXz = parsedAsset;
       }
@@ -149,10 +146,8 @@ function hasAnyAsset(data: DownloadReleaseData) {
       data.macos.x64 ||
       data.macos.arm64 ||
       data.linux.x64.appImage ||
-      data.linux.x64.deb ||
       data.linux.x64.tarXz ||
       data.linux.arm64.appImage ||
-      data.linux.arm64.deb ||
       data.linux.arm64.tarXz ||
       data.android.apk,
   );
