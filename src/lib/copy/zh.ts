@@ -14,9 +14,9 @@ export const zh: CopyTable = {
   'nav.stars': '个 GitHub 星标',
   'nav.menu': '打开菜单',
 
-  'hero.title': '下载器的集大成者。',
+  'hero.title': '下载器的集大成者',
   'hero.subtitle':
-    '集百家之长而守一家之专，每一种协议都交给最懂它的引擎。',
+    '集百家之长而守一家之专，每一种协议都交给最懂它的引擎',
   'hero.ctaPrimary': '免费下载',
   'hero.cta.windows': '下载 Windows 版',
   'hero.cta.macos': '下载 macOS 版',
@@ -91,7 +91,7 @@ export const zh: CopyTable = {
   'download.android.subtitle': 'APK · Android 9+',
   'download.title.prefix': '下载',
   'download.title.brand': 'Ghost Downloader',
-  'download.subtitle': '一劳永逸。下载器，有这一个就够了。',
+  'download.subtitle': '一劳永逸。下载器，有这一个就够了',
   'download.unavailable': '暂未获取到版本信息，请前往 GitHub Releases 下载。',
   'download.viewReleases': '查看所有版本',
   'download.installer': '安装版',

@@ -128,27 +128,20 @@ html {
    --------------------------------------------------------------------------- */
 
 .gd-hero {
-  /* Bounded by height, not width. The silhouette is near-square, so what clips
-     it is the section — width never needed a limit, and on a phone the ghost is
-     *supposed* to outgrow the viewport, leaving the head-and-shoulder arc in the
-     top corners and the scalloped feet below the buttons. One rule covers every
-     screen: at 390px the ghost still runs 130px wider than the viewport, while
-     on a short desktop window it shrinks so the feet never get cut off. */
+  /* Bounded by height, not width. The silhouette is square (x/y 2→22 in its
+     24-unit box, already centred), so what clips it is the section — on a phone
+     the ghost outgrows the viewport, leaving the head-and-shoulder arc in the
+     top corners and the scalloped feet below the buttons. */
   --gd-ghost-size: min(780px, 82svh);
-  /* The silhouette is not centred inside its own 24-unit box: 2 units of air
-     above the head, 3 below the feet. Centring the box therefore leaves the
-     ghost sitting high, so everything nudges down by half that difference —
-     (0.5 − 11.5/24) = 0.0208. Derived from the path, not a taste knob. */
-  --gd-ghost-nudge: calc(var(--gd-ghost-size) * 0.0208);
 }
 
-/* Centred, then pushed down clear of the eyes. The `50%` resolves against the
+/* Centred, then pushed down clear of the eyes (bottom edge y=12.23 in the
+   24-unit box, i.e. 0.0096 below centre). The `50%` resolves against the
    copy's *own* height, so this cancels the centring exactly whatever the copy
    weighs — English wrapping to two lines and Chinese to one land identically.
    `translate` keeps the element in flow, so the section still sizes to it. */
 .gd-hero__copy {
-  translate: 0
-    calc(50% - var(--gd-ghost-size) * 0.104 + var(--gd-ghost-nudge) + 2.5rem);
+  translate: 0 calc(50% + var(--gd-ghost-size) * 0.0096 + 1rem);
 }
 
 .gd-field__lines {
@@ -171,15 +164,15 @@ html {
 }
 
 /* Subtract the ghost from the field. `exclude` leaves `1 - ghost`, and the
-   mask asset's `evenodd` eyes are holes within that hole, so the lines inside
-   them survive at full strength. */
+   mask asset's `evenodd` eyes and mouth are holes within that hole, so the
+   lines inside them survive at full strength. */
 .gd-field--hero {
   -webkit-mask-image: linear-gradient(#000, #000), url('/brand/ghost-mask.svg');
   mask-image: linear-gradient(#000, #000), url('/brand/ghost-mask.svg');
   -webkit-mask-size: 100% 100%, var(--gd-ghost-size) auto;
   mask-size: 100% 100%, var(--gd-ghost-size) auto;
-  -webkit-mask-position: 0 0, center calc(50% + var(--gd-ghost-nudge));
-  mask-position: 0 0, center calc(50% + var(--gd-ghost-nudge));
+  -webkit-mask-position: 0 0, center 50%;
+  mask-position: 0 0, center 50%;
   -webkit-mask-repeat: no-repeat, no-repeat;
   mask-repeat: no-repeat, no-repeat;
   -webkit-mask-composite: xor;
@@ -191,7 +184,7 @@ html {
   top: 50%;
   width: var(--gd-ghost-size);
   aspect-ratio: 1;
-  translate: -50% calc(-50% + var(--gd-ghost-nudge));
+  translate: -50% -50%;
   color: var(--gd-contour);
 }
 
@@ -234,23 +227,23 @@ html {
 
 /* Act two — the hole gets a name, traced in one continuous pass.
 
-   78 is `GHOST_PATH.getTotalLength()` in its own 24-unit viewBox (77.02, rounded
-   up: over-dashing is invisible, under-dashing leaves the outline permanently
-   broken). The path carries `pathLength="1"` so this could have been a plain
-   `1`, but Chrome computes the dash pattern against the real length anyway when
-   the stroke is `non-scaling-stroke` — which renders as ~77 separate 30px
-   dashes that never close up. Re-measure if GHOST_PATH ever changes.
+   102 is `GHOST_PATH.getTotalLength()` in its own 24-unit viewBox (100.86,
+   rounded up: over-dashing is invisible, under-dashing leaves the outline
+   permanently broken). The path carries `pathLength="1"` so this could have
+   been a plain `1`, but Chrome computes the dash pattern against the real
+   length anyway when the stroke is `non-scaling-stroke`. Re-measure if
+   GHOST_PATH ever changes.
 
    Base state is the finished frame, so switching the animation off leaves a
    fully drawn outline rather than an invisible one. */
 .gd-contour__path {
-  stroke-dasharray: 78;
+  stroke-dasharray: 102;
   animation: gd-draw 0.5s 0.42s cubic-bezier(0.4, 0, 0.2, 1) backwards;
 }
 
 @keyframes gd-draw {
   from {
-    stroke-dashoffset: 78;
+    stroke-dashoffset: 102;
     opacity: 0;
   }
   30% {
